@@ -1,0 +1,31 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="${mod_license}"
+issueTrackerURL="https://github.com/kreezxil/VoidIslandControl/issues"
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="${mod_name}"
+displayURL="https://www.curseforge.com/minecraft/mc-mods/void-island-control-remastered"
+iconFile="logo.png"
+logoFile="logo.png"
+authors="${mod_authors}"
+credits="Original Void Island Control by Bartz24. Remaster and ports by kreezxil."
+description='''A customizable multiplayer void (skyblock) world: island teams, invites, visit / spectate with granular permissions, starting inventory, custom structure islands, and optional void nether and end.
+
+Community: https://discord.gg/ngNQjT5'''
+
+[[dependencies.${mod_id}]]
+    modId="neoforge"
+    type="required"
+    versionRange="[${neo_version},)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="minecraft"
+    type="required"
+    versionRange="${minecraft_version_range}"
+    ordering="NONE"
+    side="BOTH"

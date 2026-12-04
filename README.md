@@ -1,80 +1,63 @@
-# Void Island Control for 1.20.1
+<p align="center"><img src="src/main/resources/logo.png" width="256" alt="Void Island Control Remastered logo"></p>
 
-Multiplayer void-island world control for Minecraft 1.20.1, Forge, NeoForge, and Fabric. Same feature set as the 1.12.2 remaster: island teams, visit / spectate / list / permissions, starter inventory, custom structure islands, optional void nether and end.
+# Void Island Control Remastered
 
-Original CurseForge project: https://www.curseforge.com/minecraft/mc-mods/void-island-control
+Multiplayer void-island (skyblock) world control for **Minecraft 26.3 on NeoForge**. Island teams, invites, visit / spectate with per-visitor permissions, starting inventory, custom structure islands, and optional void Nether and End.
+
+- CurseForge: https://www.curseforge.com/minecraft/mc-mods/void-island-control-remastered
+- Source and issues: https://github.com/kreezxil/VoidIslandControl
+- Discord: https://discord.gg/ngNQjT5
+
+Install the jar on the server and on clients. Vanilla clients can join a server running it; they just do not get the island toast. Mod version 2.0.6.2 (`neoforge.mods.toml` shows 2.0.6).
 
 ## License and attribution (GPLv3)
 
-This project is licensed under the GNU General Public License v3.0 only. The full license text is in [`LICENSE.md`](LICENSE.md). Do not add "or later" to inherited Void Island Control code.
+GNU General Public License v3.0 only. Full text in [`LICENSE.md`](LICENSE.md). Do not add "or later" to inherited Void Island Control code. See [`ATTRIBUTION.md`](ATTRIBUTION.md) for adapted ideas.
 
-Original work:
+- Original mod: Bartz24, https://www.curseforge.com/minecraft/mc-mods/void-island-control, https://github.com/Bartz24/VoidIslandControl
+- Remaster and ports: kreezxil, https://github.com/kreezxil/VoidIslandControl
 
-- Author: Bartz24
-- CurseForge: https://www.curseforge.com/minecraft/mc-mods/void-island-control
-- Original source: https://github.com/Bartz24/VoidIslandControl
+## World presets
 
-Remaster and 1.20.1 port:
+Pick a **Void World** type on the Create World screen, or set `level-type` in `server.properties` on a dedicated server.
 
-- Maintainer: kreezxil
-- Source: https://github.com/kreezxil/VoidIslandControl
+| Preset | Overworld | Nether | End |
+| --- | --- | --- | --- |
+| `voidislandcontrol:void` | void | void | void |
+| `voidislandcontrol:void_nether` | void | void | vanilla |
+| `voidislandcontrol:void_end` | void | vanilla | void |
+| `voidislandcontrol:void_overworld` | void | vanilla | vanilla |
 
-You may copy, modify, and redistribute this mod under GPLv3. Modified versions must keep the license, keep copyright notices, and mark the changes.
+- With `defaultVoidWorld = true` the Create World screen preselects the preset that matches `netherVoid` and `endVoid` (it only replaces the vanilla default or Ex Deorum's void world). On a dedicated server, pick the matching `level-type` yourself, e.g. `level-type=voidislandcontrol\:void`.
+- Void Nether / End still place structures (fortresses, end cities) when `netherVoidStructures` / `endVoidStructures` are true.
+- The void overworld uses the biome in `worldBiome` (default `minecraft:plains`; unknown ids fall back to plains).
+- Island management runs in `baseDimension` (0 overworld, -1 nether, 1 end).
 
-## What this mod does
-
-Void Island Control adds a world preset for a customizable, multiplayer void world. Players create and manage isolated islands, invite teammates, and run skyblock-style play.
-
-- Multiplayer island create, invite, join, leave, kick, home, spawn, reset, and one-chunk mode.
-- Default island types: Grass, Sand, Snow, Wood, and Garden of Glass. Each type is configurable.
-- Custom islands from structure `.nbt` files in the `config/voidislandcontrolstructures` folder.
-- Config for bottom blocks, spawn protection, island size and distance, void nether / end with optional structures, one-chunk mode, starter chest, starting inventory, command blocks on new islands, and commands run when the world first loads.
-- Visit / spectate / list / per-island permission flags from the 1.12.2 remaster.
-
-Install the matching jar on the client and the server. Forge, NeoForge, and Fabric are separate jars. A Forge client cannot load the NeoForge jar, and a Fabric client cannot join a Forge or NeoForge server.
-
-### World preset
-
-1.20.1 has no world types. Create a world with preset **Void Island** (`voidislandcontrol:void`) or, on a dedicated server, set `level-type=voidislandcontrol:void`.
-
-- `voidislandcontrol:void` voids overworld, nether, and end. Nether and end still place structures when the preset's `structures` flag is true (fortresses, end cities) without terrain. That matches `netherVoid`, `endVoid`, `netherVoidStructures`, and `endVoidStructures` defaulting to true.
-- `voidislandcontrol:void_overworld` voids only the overworld. Use this when nether or end should stay vanilla.
-
-Cloud and horizon values remain in config for pack authors. The 1.20.1 client does not expose the old world-type horizon hook.
-
-Island management runs in `worldGenSettings.baseDimension` (0 overworld, -1 nether, 1 end).
-
-### Islands
+## Islands
 
 | Type | Notes |
 | --- | --- |
-| Grass | Optional tree; grass / dirt / coarse dirt |
-| Sand | Optional cactus; normal or red sand |
-| Snow | Optional pumpkins and packed-ice igloo ring |
-| Wood | Planks of a chosen wood; optional water and string |
-| Garden of Glass (`gog`) | Pebble island. Livingrock, pebble, and water bowl are used when Botania is installed. No hard dependency. |
+| Grass | Optional oak tree; grass / dirt / coarse dirt |
+| Sand | Optional cactus; sand or red sand, sandstone underneath |
+| Snow | Optional pumpkins and packed-ice igloo; repainted to plains if the biome is too warm |
+| Wood | Planks of a chosen wood; optional water and string; repainted to plains if the biome is too cold |
+| Garden of Glass (`gog`) | Uses Botania blocks and items when Botania is installed, otherwise a stone pebble island. No hard dependency. |
 
-Also:
+- Custom islands: put `<id>.nbt` structure files in `config/voidislandcontrolstructures` and add `<id>` to `customIslands`. A Data structure block with the name `spawn_point` marks where players spawn; the marker is removed when placed.
+- The spawn island at 0,0 is built once per world when the server first starts (`islandMainSpawnType`: bedrock, a type name, or random) and the world spawn is set on it.
+- `islandBiome` / `islandBiomeRange` paint a biome around each new island.
+- Island size, Y level, distance, bottom block (bedrock or secondary block), optional starter chest, optional command block under new islands.
+- Spawn protection, island build range, island lockdown, auto-create (all worlds or dedicated servers only), one-chunk mode (16-block world border).
+- New players get the starting inventory (`startingItems`; a blank entry leaves that slot empty). Teleports give resistance, fire resistance and regeneration for `buffTimer` ticks.
+- `handleRespawn`: players with no bed or respawn anchor respawn on their island (or the spawn island).
+- `worldLoadCommands` run once per world, when the first player joins.
+- Client toast "Create an island!" while within 100 blocks of 0,0 (off with `hideToasts`, hidden in one-chunk mode).
 
-- Custom islands from `.nbt` files in `config/voidislandcontrolstructures`. Add the file name (without `.nbt`) to `customIslands`.
-- Main spawn island at grid `0,0` can use bedrock, a named type, or random.
-- Player islands can use a fixed type or random.
-- Island size, Y level, distance, bottom block (bedrock or the island's secondary block), optional starter chest.
-- Spawn protection and a build range that keeps players on their own island.
-- Auto-create islands for new players (all worlds, or dedicated servers only).
-- One-chunk mode (world border 16 blocks) if enabled in config or by command.
-- Optional command block under new islands (impulse / repeating / chain, auto, command string).
-- Commands run once when the world first loads.
-- Starting inventory via `/startingInv` and config `startingItems`.
-- Resistance, fire resistance, and regeneration on island teleport.
-
-Island membership is stored in the world save as UUIDs (`vic_data`). Names resolve through the server profile cache, so visit works while the owner is offline.
-
-1.12.2 worlds cannot be opened on 1.20.1. This is a new-world port.
+Island data is stored per world in `<world>/data/voidislandcontrol/vic_data.dat` (UUIDs; names resolve through the server name cache). A 1.20.1 `<world>/data/vic_data.dat` is imported on first load.
 
 ### Player commands
 
-Default command name is `/island` (configurable).
+Default command name is `/island` (`commandName`, applies after a restart). `/island` alone prints help.
 
 | Command | What it does |
 | --- | --- |
@@ -84,13 +67,14 @@ Default command name is `/island` (configurable).
 | `/island leave` | Leave the island and go to spawn. Last member must confirm. Inventory clear follows config. |
 | `/island kick <player>` | Owner kicks a member. Their items drop. |
 | `/island home` | Teleport to your island. Must be at least `protectionBuildRange` blocks away. |
-| `/island spawn` | Teleport to world spawn. |
-| `/island reset [type]` | New island in a new slot. Inventory reset follows config. |
+| `/island spawn` | Teleport to the spawn island. |
+| `/island reset [type]` | New island in a new slot. The last member must run it twice to confirm; the old plot is cleared only after that. Inventory reset follows config. |
 | `/island onechunk` | One-chunk border mode. Disabled in config by default. |
 | `/island visit <player>` | Visible body on that island. Adventure by default; survival if you are an operator or allowed to harvest/place. |
 | `/island spectate <player>` | Ghost cam on that island. |
 | `/island list` | Names that have an island you can visit or spectate. |
 | `/island permission <player> <flag> <true/false>` | Owner-only whitelist flags for that player on your island. |
+| `/island permission <player> show` | Show that player's flags on your island. |
 
 Visit, spectate, list, and permissions:
 
@@ -107,7 +91,7 @@ Global visit flags (`commandSettings.visitSettings`, all default false):
 | Flag | If true |
 | --- | --- |
 | `allowBlockInteract` | Chests / machines / right-click blocks |
-| `allowItemUse` | Use items |
+| `allowItemUse` | Use items in the air |
 | `allowEntityInteract` | Frames, villagers, armor stands |
 | `allowAttack` | Attack entities |
 | `allowPickup` | Pick up items |
@@ -136,20 +120,47 @@ Ops are not leashed.
 | `/islandAdmin getIslandHere` | Print grid X/Y and member UUIDs for the island you are standing on. |
 | `/islandAdmin list` | List every island, grid coords, and member UUIDs. |
 
-### Other command
+### Admin commands
 
-`/startingInv` (permission level 2) captures your inventory into `startingItems`. Item form is `namespace:path*count` or `namespace:path{snbt}*count`. 1.20.1 has no item metadata.
+`/islandAdmin` (permission level 2):
 
-### Config
+| Command | What it does |
+| --- | --- |
+| `/islandAdmin kick <player>` | Force-remove a player from their island. |
+| `/islandAdmin assign <player> <islandX> <islandY>` | Put a player on an existing island grid cell. |
+| `/islandAdmin assignOwner <player>` | Make that player the island owner. |
+| `/islandAdmin getIslandHere` | Print grid X/Y and members of the island you are standing on. |
+| `/islandAdmin list` | List every island, grid coords, and members. |
 
-`config/voidislandcontrol.json` is written on first launch. Keys match the 1.12.2 remaster. `worldGenType` is kept so old pack configs still parse; the 1.20.1 world is selected with the preset, not that string.
+`/startingInv` (permission level 2) saves your current inventory to `startingItems` as `namespace:path*count` or `namespace:path[components]*count`.
 
-### Addon API
+### Config command
 
-`com.bartz24.voidislandcontrol.api.IslandManager` and `VicEvents` are the shared API. Register listeners on `VicEvents.CREATE`, `INVITE`, `LEAVE`, `HOME`, `RESET`, `VISIT`, and `SPAWN`. The bus is loader-neutral.
+`/void_island_control_remastered` (permission level 2, console allowed) reads and changes the config without editing the file:
 
-### 1.20.1 notes
+| Command | What it does |
+| --- | --- |
+| `/void_island_control_remastered` | List every option key. |
+| `/void_island_control_remastered <key>` | Show the value, default, and allowed range or values. |
+| `/void_island_control_remastered <key> <value>` | Set a true/false, number, enum or text option. |
+| `/void_island_control_remastered <key> add <value>` / `remove <index>` / `clear` | Edit a list option (`startingItems`, `customIslands`, `worldLoadCommands`). |
 
-- Two jars: NeoForge (`neoforge`) and Fabric (`fabric`). There is no Forge loader build.
-- Layout follows the MultiLoader template: shared code in `common`, loader entry points in `neoforge` and `fabric`.
-- Garden of Glass no longer calls Botania internals. The pebble is placed by this mod. Botania items are used only if that mod is present.
+Keys are the exact config key names (case matters). Values go through the same checks as the file, then are saved to `config/voidislandcontrol-common.toml`. Most options apply immediately. `commandName`, `worldBiome` and `baseDimension` apply after a restart; `netherVoid`, `endVoid` and `defaultVoidWorld` are used when a new world is created.
+
+## Config
+
+`config/voidislandcontrol-common.toml` (one file per game instance, not synced from the server). Every option is also in the in-game config screen (Mods > Void Island Control Remastered > Config) with a tooltip. Sections: `worldGenSettings`, `islandSettings` (grass / sand / snow / wood / gog sub-sections), `commandSettings` (`commandBlockPos`, `visitSettings`), `otherSettings`.
+
+Upgrading from 1.20.1: `config/voidislandcontrol.toml` is moved to `voidislandcontrol-common.toml` on first launch (the old file is kept as `voidislandcontrol.toml.migrated`). NeoForge then adds the new options once and keeps a `.bak` of the moved file.
+
+`worldGenType`, `worldGenSpecialParameters`, `cloudLevel` and `horizonLevel` are 1.12.2 options kept so old configs load; modern Minecraft does not use them.
+
+## Addon API
+
+`com.bartz24.voidislandcontrol.api.IslandManager` and `VicEvents` are the API. Register listeners on `VicEvents.CREATE`, `INVITE`, `LEAVE`, `HOME`, `RESET`, `VISIT`, and `SPAWN`. Add island types with `IslandManager.islandGenerations` / `IslandGen`.
+
+## Building
+
+JDK 25. `./gradlew build` writes `build/libs/Void-Island-Control-Remastered-<version>-MC26.3-NeoForge.jar`.
+
+Developer self test (not in the release jar): `./gradlew runSelfTest` starts a dedicated server from `src/selftest` in `run-selftest/`; run `/victest all` (and `/victest onechunk`, `/victest dims`) from the console.

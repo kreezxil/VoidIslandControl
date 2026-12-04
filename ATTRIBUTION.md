@@ -13,7 +13,7 @@
 
 - Register the preset in `data/minecraft/tags/worldgen/world_preset/normal.json` so the create-world World Type button cycles to it. SkyblockBuilder does this in datagen (`ModTagProvider` / `WorldPresetProvider`).
 - Name the button with `generator.<namespace>.<path>`. SkyblockBuilder uses `generator.skyblockbuilder.skyblock` in `assets/skyblockbuilder/lang/en_us.json`.
-- Build overworld, nether, and end stems from config when the preset is chosen. That idea comes from `de.melanx.skyblockbuilder.world.presets.SkyblockPreset` (`dimensions()`, `configuredOverworldChunkGenerator()`). Void Island Control keeps its own generator and reads `config/voidislandcontrol.toml` instead of SkyblockBuilder's JSON5 config.
+- Build overworld, nether, and end stems from config when the preset is chosen. That idea comes from `de.melanx.skyblockbuilder.world.presets.SkyblockPreset` (`dimensions()`, `configuredOverworldChunkGenerator()`). Void Island Control keeps its own generator and reads `config/voidislandcontrol-common.toml` instead of SkyblockBuilder's JSON5 config.
 
 SkyblockBuilder is not bundled. No SkyblockBuilder source file is included in this repository.
 
@@ -29,4 +29,4 @@ SkyblockBuilder is not bundled. No SkyblockBuilder source file is included in th
 
 ## What was adapted: 
 
-on `ScreenEvent.Opening` for `CreateWorldScreen`, remember the first preset and replace it with this mod's void preset. Ex Deorum only replaces the original vanilla default (`set_void_world_as_default`). Void Island Control listens at `EventPriority.LOWEST` and also replaces `exdeorum:void_world`, so a pack that contains both mods opens on `voidislandcontrol:void`. Superflat, amplified, and single-biome are not replaced. Config key: `islandSettings.defaultVoidWorld`.
+on `ScreenEvent.Init.Post` for `CreateWorldScreen` (once per screen), replace the preselected world type with this mod's void preset. Ex Deorum only replaces the original vanilla default (`set_void_world_as_default`). Void Island Control replaces `minecraft:normal` and also `exdeorum:void_world`, so a pack that contains both mods opens on the Void World preset that matches `netherVoid` / `endVoid`. Superflat, amplified, and single-biome are not replaced. Config key: `islandSettings.defaultVoidWorld`.

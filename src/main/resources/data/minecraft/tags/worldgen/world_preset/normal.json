@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "voidislandcontrol:void",
+    "voidislandcontrol:void_overworld",
+    "voidislandcontrol:void_nether",
+    "voidislandcontrol:void_end"
+  ]
+}
