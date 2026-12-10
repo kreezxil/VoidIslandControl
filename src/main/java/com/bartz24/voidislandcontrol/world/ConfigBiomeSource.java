@@ -10,7 +10,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.BiomeResolver;
+import net.minecraft.world.level.biome.NoiseBiomeResolver;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.biome.Climate;
 
@@ -20,7 +20,7 @@ import java.util.stream.Stream;
  * Single-biome source whose biome comes from {@code worldGenSettings.worldBiome}. Unknown ids use {@code fallback}.
  * The biome is resolved once, the first time the world asks for it.
  */
-public class ConfigBiomeSource extends BiomeSource implements BiomeResolver {
+public class ConfigBiomeSource extends BiomeSource implements NoiseBiomeResolver {
     public static final MapCodec<ConfigBiomeSource> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
             RegistryOps.retrieveGetter(Registries.BIOME),
             Biome.CODEC.fieldOf("fallback").forGetter(s -> s.fallback)
@@ -60,7 +60,7 @@ public class ConfigBiomeSource extends BiomeSource implements BiomeResolver {
     }
 
     @Override
-    public BiomeResolver createResolver(Climate.Sampler sampler) {
+    public NoiseBiomeResolver createResolver(Climate.Sampler sampler) {
         return this;
     }
 

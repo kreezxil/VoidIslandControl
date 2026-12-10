@@ -14,7 +14,7 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -73,21 +73,21 @@ public final class IslandCommands {
 
     private static final SuggestionProvider<CommandSourceStack> TYPES = (ctx, builder) -> {
         SpawnHandler.ensureIslands();
-        return SharedSuggestionProvider.suggest(IslandManager.getIslandGenTypes(), builder);
+        return SuggestionContext.suggest(IslandManager.getIslandGenTypes(), builder);
     };
     private static final SuggestionProvider<CommandSourceStack> ONLINE = (ctx, builder) ->
-            SharedSuggestionProvider.suggest(ctx.getSource().getServer().getPlayerNames(), builder);
+            SuggestionContext.suggest(ctx.getSource().getServer().getPlayerNames(), builder);
     private static final SuggestionProvider<CommandSourceStack> KNOWN = (ctx, builder) ->
-            SharedSuggestionProvider.suggest(IslandManager.getKnownIslandPlayerNames(ctx.getSource().getServer()), builder);
+            SuggestionContext.suggest(IslandManager.getKnownIslandPlayerNames(ctx.getSource().getServer()), builder);
     private static final SuggestionProvider<CommandSourceStack> FLAGS = (ctx, builder) ->
-            SharedSuggestionProvider.suggest(VisitPerms.FLAGS, builder);
+            SuggestionContext.suggest(VisitPerms.FLAGS, builder);
     private static final SuggestionProvider<CommandSourceStack> BOOLS = (ctx, builder) ->
-            SharedSuggestionProvider.suggest(new String[]{"true", "false"}, builder);
+            SuggestionContext.suggest(new String[]{"true", "false"}, builder);
     private static final SuggestionProvider<CommandSourceStack> PLAYERS = (ctx, builder) -> {
         java.util.LinkedHashSet<String> names = new java.util.LinkedHashSet<>();
         java.util.Collections.addAll(names, ctx.getSource().getServer().getPlayerNames());
         names.addAll(IslandManager.getKnownIslandPlayerNames(ctx.getSource().getServer()));
-        return SharedSuggestionProvider.suggest(names, builder);
+        return SuggestionContext.suggest(names, builder);
     };
 
     private static boolean vic(ServerPlayer player) {

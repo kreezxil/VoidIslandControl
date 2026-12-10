@@ -64,7 +64,7 @@ public final class GoGSupport {
         if (pebble == null) return InteractionResult.PASS;
         if (level.getRandom().nextFloat() < 0.8F) {
             player.spawnAtLocation(level, new ItemStack(pebble));
-            level.playSound(null, pos, SoundEvents.GRASS_BREAK, SoundSource.BLOCKS, 0.4F, 1.0F);
+            SoundEvents.GRASS.breakSound().ifPresent(sound -> level.playSound(null, pos, sound, SoundSource.BLOCKS, 0.4F, 1.0F));
         }
         return InteractionResult.SUCCESS;
     }

@@ -38,8 +38,8 @@ public final class BiomePainter {
                 ChunkAccess chunk = level.getChunk(cx, cz, ChunkStatus.FULL, true);
                 if (chunk == null) continue;
                 boolean[] any = {false};
-                chunk.fillBiomesFromNoise((qx, qy, qz) -> {
-                    Holder<Biome> current = chunk.getNoiseBiome(qx, qy, qz);
+                chunk.fillBiomes((qx, qy, qz) -> {
+                    Holder<Biome> current = chunk.getBiome(qx, qy, qz);
                     if (qx >= qMinX && qx <= qMaxX && qz >= qMinZ && qz <= qMaxZ && filter.test(current)) {
                         if (!current.equals(biome)) any[0] = true;
                         return biome;

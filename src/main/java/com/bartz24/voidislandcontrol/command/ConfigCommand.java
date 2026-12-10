@@ -9,8 +9,9 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
@@ -52,7 +53,7 @@ public final class ConfigCommand {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal(ROOT)
-                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                 .executes(ctx -> {
                     ctx.getSource().sendSuccess(() -> Component.literal("Void Island Control Remastered options: "
                             + String.join(", ", entries().keySet())), false);
@@ -89,7 +90,7 @@ public final class ConfigCommand {
             } else {
                 options.add(String.valueOf(value.get()));
             }
-            return SharedSuggestionProvider.suggest(options, builder);
+            return SuggestionContext.suggest(options, builder);
         };
     }
 

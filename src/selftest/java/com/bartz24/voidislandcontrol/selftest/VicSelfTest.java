@@ -11,6 +11,7 @@ import com.bartz24.voidislandcontrol.world.IslandPlacer;
 import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -86,9 +87,13 @@ public final class VicSelfTest {
         }
     }
 
+    /** 26.4 removed Commands#getDispatcher, so keep the dispatcher from registration. */
+    private static com.mojang.brigadier.CommandDispatcher<CommandSourceStack> dispatcher;
+
     @SubscribeEvent
     public static void onCommands(RegisterCommandsEvent e) {
-        e.getDispatcher().register(Commands.literal("victest").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+        dispatcher = e.getDispatcher();
+        e.getDispatcher().register(Commands.literal("victest").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                 .then(Commands.argument("suite", StringArgumentType.word()).executes(ctx -> {
                     String suite = StringArgumentType.getString(ctx, "suite");
                     pass = 0;
@@ -200,7 +205,7 @@ public final class VicSelfTest {
 
     /** Runs a command synchronously (performPrefixedCommand would queue it behind the running /victest). */
     private static int cmd(ServerPlayer p, String command) {
-        var dispatcher = p.level().getServer().getCommands().getDispatcher();
+        var dispatcher = VicSelfTest.dispatcher;
         try {
             return dispatcher.execute(command, p.createCommandSourceStack());
         } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
@@ -583,7 +588,7 @@ public final class VicSelfTest {
 
     private static void cfgperm(MinecraftServer server) throws Exception {
         FakePlayer np = player(server, "cfgUser");
-        var node = server.getCommands().getDispatcher().getRoot().getChild(ConfigCommand.ROOT);
+        var node = dispatcher.getRoot().getChild(ConfigCommand.ROOT);
         check(node != null, "config command registered");
         check(!node.canUse(np.createCommandSourceStack()), "config command: non-op denied");
         check(cmd(np, ConfigCommand.ROOT + " islandSize 5") == 0 && VicConfig.islandSettings.islandSize == 3, "config command: non-op set fails, value unchanged");
@@ -657,8 +662,7 @@ public final class VicSelfTest {
             sbe.setMetaData("spawn_point");
             sbe.setChanged();
         }
-        StructureTemplate t = new StructureTemplate();
-        t.fillFromWorld(level, o, new net.minecraft.core.Vec3i(5, 2, 5), false, List.of());
+        StructureTemplate t = StructureTemplate.createFromWorld(level, o, new net.minecraft.core.Vec3i(5, 2, 5), "", false, List.of());
         Path dir = IslandPlacer.structureDir();
         NbtIo.writeCompressed(t.save(new CompoundTag()), dir.resolve("testisle.nbt"));
         for (int x = 0; x < 5; x++) for (int z = 0; z < 5; z++) for (int y = 0; y < 2; y++)
@@ -705,7 +709,7 @@ public final class VicSelfTest {
         FakePlayer b = player(server, "biomeB");
         cmd(b, "island create grass");
         BlockPos sb = IslandManager.worldPos(IslandManager.getPlayerIsland(b.getUUID()));
-        check(level.getNoiseBiome(net.minecraft.core.QuartPos.fromBlock(sb.getX()), net.minecraft.core.QuartPos.fromBlock(sb.getY()),
+        check(level.getBiome(net.minecraft.core.QuartPos.fromBlock(sb.getX()), net.minecraft.core.QuartPos.fromBlock(sb.getY()),
                 net.minecraft.core.QuartPos.fromBlock(sb.getZ())).is(Biomes.DESERT), "islandBiome: range 0 still paints the island column (4x4 biome cell)");
         reset("islandBiome", "islandBiomeRange");
         check(plains != null, "biome registry ok");
