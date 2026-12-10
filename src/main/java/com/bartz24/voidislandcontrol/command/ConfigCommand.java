@@ -4,14 +4,15 @@ import com.bartz24.voidislandcontrol.config.VicConfig;
 import com.bartz24.voidislandcontrol.logic.SpawnHandler;
 import com.electronwill.nightconfig.core.UnmodifiableConfig;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
@@ -64,14 +65,14 @@ public final class ConfigCommand {
             ModConfigSpec.ConfigValue<?> value = e.getValue();
             LiteralArgumentBuilder<CommandSourceStack> node = Commands.literal(key).executes(ctx -> get(ctx.getSource(), key, value));
             if (value.getDefault() instanceof List<?>) {
-                node.then(Commands.literal("add").then(Commands.argument("value", StringArgumentType.greedyString())
-                                .executes(ctx -> listAdd(ctx.getSource(), key, value, StringArgumentType.getString(ctx, "value")))))
-                        .then(Commands.literal("remove").then(Commands.argument("index", IntegerArgumentType.integer(0))
-                                .executes(ctx -> listRemove(ctx.getSource(), key, value, IntegerArgumentType.getInteger(ctx, "index")))))
+                node.then(Commands.literal("add").then(Commands.argument("value", StringArgument.greedyString())
+                                .executes(ctx -> listAdd(ctx.getSource(), key, value, StringArgument.getString(ctx, "value")))))
+                        .then(Commands.literal("remove").then(Commands.argument("index", IntegerArgument.integer(0))
+                                .executes(ctx -> listRemove(ctx.getSource(), key, value, IntegerArgument.getInteger(ctx, "index")))))
                         .then(Commands.literal("clear").executes(ctx -> listClear(ctx.getSource(), key, value)));
             } else {
-                node.then(Commands.argument("value", StringArgumentType.greedyString()).suggests(suggestions(value))
-                        .executes(ctx -> set(ctx.getSource(), key, value, StringArgumentType.getString(ctx, "value"))));
+                node.then(Commands.argument("value", StringArgument.greedyString()).suggests(suggestions(value))
+                        .executes(ctx -> set(ctx.getSource(), key, value, StringArgument.getString(ctx, "value"))));
             }
             root.then(node);
         }
@@ -79,7 +80,7 @@ public final class ConfigCommand {
     }
 
     private static SuggestionProvider<CommandSourceStack> suggestions(ModConfigSpec.ConfigValue<?> value) {
-        return (ctx, builder) -> {
+        return SuggestionProviders.serverOnly((server, ctx, builder) -> {
             Object def = value.getDefault();
             List<String> options = new ArrayList<>();
             if (def instanceof Boolean) {
@@ -91,7 +92,7 @@ public final class ConfigCommand {
                 options.add(String.valueOf(value.get()));
             }
             return SuggestionContext.suggest(options, builder);
-        };
+        });
     }
 
     private static int get(CommandSourceStack src, String key, ModConfigSpec.ConfigValue<?> value) {

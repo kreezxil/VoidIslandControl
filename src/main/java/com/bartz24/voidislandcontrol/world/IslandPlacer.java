@@ -292,9 +292,7 @@ public final class IslandPlacer {
         try {
             CompoundTag tag = NbtIo.readCompressed(file, NbtAccounter.unlimitedHeap());
             tag = DataFixTypes.STRUCTURE.updateToCurrentVersion(DataFixers.getDataFixer(), tag, NbtUtils.getDataVersion(tag, 500));
-            StructureTemplate template = new StructureTemplate();
-            template.load(BuiltInRegistries.BLOCK, tag);
-            return template;
+            return StructureTemplate.load(BuiltInRegistries.BLOCK, tag);
         } catch (Exception e) {
             LOG.error("Failed to read custom island '{}' from {}", id, file, e);
             return null;

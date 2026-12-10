@@ -9,10 +9,10 @@ import com.bartz24.voidislandcontrol.logic.Protection;
 import com.bartz24.voidislandcontrol.logic.SpawnHandler;
 import com.bartz24.voidislandcontrol.world.IslandPlacer;
 import com.mojang.authlib.GameProfile;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -94,8 +94,8 @@ public final class VicSelfTest {
     public static void onCommands(RegisterCommandsEvent e) {
         dispatcher = e.getDispatcher();
         e.getDispatcher().register(Commands.literal("victest").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
-                .then(Commands.argument("suite", StringArgumentType.word()).executes(ctx -> {
-                    String suite = StringArgumentType.getString(ctx, "suite");
+                .then(Commands.argument("suite", StringArgument.word()).executes(ctx -> {
+                    String suite = StringArgument.getString(ctx, "suite");
                     pass = 0;
                     fail = 0;
                     failures.clear();
@@ -709,8 +709,7 @@ public final class VicSelfTest {
         FakePlayer b = player(server, "biomeB");
         cmd(b, "island create grass");
         BlockPos sb = IslandManager.worldPos(IslandManager.getPlayerIsland(b.getUUID()));
-        check(level.getBiome(net.minecraft.core.QuartPos.fromBlock(sb.getX()), net.minecraft.core.QuartPos.fromBlock(sb.getY()),
-                net.minecraft.core.QuartPos.fromBlock(sb.getZ())).is(Biomes.DESERT), "islandBiome: range 0 still paints the island column (4x4 biome cell)");
+        check(level.getBiome(sb).is(Biomes.DESERT), "islandBiome: range 0 still paints the island column (4x4 biome cell)");
         reset("islandBiome", "islandBiomeRange");
         check(plains != null, "biome registry ok");
     }

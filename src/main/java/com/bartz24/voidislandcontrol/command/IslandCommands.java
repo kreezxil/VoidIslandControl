@@ -10,11 +10,12 @@ import com.bartz24.voidislandcontrol.logic.Protection;
 import com.bartz24.voidislandcontrol.logic.SpawnHandler;
 import com.bartz24.voidislandcontrol.world.IslandPlacer;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -36,59 +37,59 @@ public final class IslandCommands {
                 .executes(ctx -> { help(ctx.getSource().getPlayerOrException()); return 1; })
                 .then(Commands.literal("create")
                         .executes(ctx -> create(ctx.getSource().getPlayerOrException(), new String[]{"create"}))
-                        .then(Commands.argument("type", StringArgumentType.word()).suggests(TYPES)
+                        .then(Commands.argument("type", StringArgument.word()).suggests(TYPES)
                                 .executes(ctx -> create(ctx.getSource().getPlayerOrException(),
-                                        new String[]{"create", StringArgumentType.getString(ctx, "type")}))))
-                .then(Commands.literal("invite").then(Commands.argument("player", StringArgumentType.word()).suggests(ONLINE)
-                        .executes(ctx -> invite(ctx.getSource().getPlayerOrException(), StringArgumentType.getString(ctx, "player")))))
+                                        new String[]{"create", StringArgument.getString(ctx, "type")}))))
+                .then(Commands.literal("invite").then(Commands.argument("player", StringArgument.word()).suggests(ONLINE)
+                        .executes(ctx -> invite(ctx.getSource().getPlayerOrException(), StringArgument.getString(ctx, "player")))))
                 .then(Commands.literal("join").executes(ctx -> join(ctx.getSource().getPlayerOrException())))
                 .then(Commands.literal("leave").executes(ctx -> leave(ctx.getSource().getPlayerOrException())))
-                .then(Commands.literal("kick").then(Commands.argument("player", StringArgumentType.word()).suggests(ONLINE)
-                        .executes(ctx -> kick(ctx.getSource().getPlayerOrException(), StringArgumentType.getString(ctx, "player")))))
+                .then(Commands.literal("kick").then(Commands.argument("player", StringArgument.word()).suggests(ONLINE)
+                        .executes(ctx -> kick(ctx.getSource().getPlayerOrException(), StringArgument.getString(ctx, "player")))))
                 .then(Commands.literal("home").executes(ctx -> home(ctx.getSource().getPlayerOrException())))
                 .then(Commands.literal("spawn").executes(ctx -> spawn(ctx.getSource().getPlayerOrException())))
                 .then(Commands.literal("reset")
                         .executes(ctx -> reset(ctx.getSource().getPlayerOrException(), new String[]{"reset"}))
-                        .then(Commands.argument("type", StringArgumentType.word()).suggests(TYPES)
+                        .then(Commands.argument("type", StringArgument.word()).suggests(TYPES)
                                 .executes(ctx -> reset(ctx.getSource().getPlayerOrException(),
-                                        new String[]{"reset", StringArgumentType.getString(ctx, "type")}))))
+                                        new String[]{"reset", StringArgument.getString(ctx, "type")}))))
                 .then(Commands.literal("onechunk").executes(ctx -> oneChunk(ctx.getSource().getPlayerOrException())))
-                .then(Commands.literal("visit").then(Commands.argument("player", StringArgumentType.word()).suggests(KNOWN)
-                        .executes(ctx -> visit(ctx.getSource().getPlayerOrException(), StringArgumentType.getString(ctx, "player"), false))))
-                .then(Commands.literal("spectate").then(Commands.argument("player", StringArgumentType.word()).suggests(KNOWN)
-                        .executes(ctx -> visit(ctx.getSource().getPlayerOrException(), StringArgumentType.getString(ctx, "player"), true))))
+                .then(Commands.literal("visit").then(Commands.argument("player", StringArgument.word()).suggests(KNOWN)
+                        .executes(ctx -> visit(ctx.getSource().getPlayerOrException(), StringArgument.getString(ctx, "player"), false))))
+                .then(Commands.literal("spectate").then(Commands.argument("player", StringArgument.word()).suggests(KNOWN)
+                        .executes(ctx -> visit(ctx.getSource().getPlayerOrException(), StringArgument.getString(ctx, "player"), true))))
                 .then(Commands.literal("list").executes(ctx -> list(ctx.getSource().getPlayerOrException())))
                 .then(Commands.literal("permission")
-                        .then(Commands.argument("player", StringArgumentType.word()).suggests(PLAYERS)
+                        .then(Commands.argument("player", StringArgument.word()).suggests(PLAYERS)
                                 .then(Commands.literal("show")
                                         .executes(ctx -> showPermissions(ctx.getSource().getPlayerOrException(),
-                                                StringArgumentType.getString(ctx, "player"))))
-                                .then(Commands.argument("flag", StringArgumentType.word()).suggests(FLAGS)
-                                        .then(Commands.argument("value", StringArgumentType.word()).suggests(BOOLS)
+                                                StringArgument.getString(ctx, "player"))))
+                                .then(Commands.argument("flag", StringArgument.word()).suggests(FLAGS)
+                                        .then(Commands.argument("value", StringArgument.word()).suggests(BOOLS)
                                                 .executes(ctx -> permission(ctx.getSource().getPlayerOrException(),
-                                                        StringArgumentType.getString(ctx, "player"),
-                                                        StringArgumentType.getString(ctx, "flag"),
-                                                        StringArgumentType.getString(ctx, "value"))))))));
+                                                        StringArgument.getString(ctx, "player"),
+                                                        StringArgument.getString(ctx, "flag"),
+                                                        StringArgument.getString(ctx, "value"))))))));
     }
 
-    private static final SuggestionProvider<CommandSourceStack> TYPES = (ctx, builder) -> {
+    private static final SuggestionProvider<CommandSourceStack> TYPES = SuggestionProviders.serverOnly((server, ctx, builder) -> {
         SpawnHandler.ensureIslands();
         return SuggestionContext.suggest(IslandManager.getIslandGenTypes(), builder);
-    };
-    private static final SuggestionProvider<CommandSourceStack> ONLINE = (ctx, builder) ->
-            SuggestionContext.suggest(ctx.getSource().getServer().getPlayerNames(), builder);
-    private static final SuggestionProvider<CommandSourceStack> KNOWN = (ctx, builder) ->
-            SuggestionContext.suggest(IslandManager.getKnownIslandPlayerNames(ctx.getSource().getServer()), builder);
-    private static final SuggestionProvider<CommandSourceStack> FLAGS = (ctx, builder) ->
-            SuggestionContext.suggest(VisitPerms.FLAGS, builder);
-    private static final SuggestionProvider<CommandSourceStack> BOOLS = (ctx, builder) ->
-            SuggestionContext.suggest(new String[]{"true", "false"}, builder);
-    private static final SuggestionProvider<CommandSourceStack> PLAYERS = (ctx, builder) -> {
+    });
+    private static final SuggestionProvider<CommandSourceStack> ONLINE = SuggestionProviders.serverOnly((server, ctx, builder) ->
+            SuggestionContext.suggest(server.getPlayerNames(), builder));
+    private static final SuggestionProvider<CommandSourceStack> KNOWN = SuggestionProviders.serverOnly((server, ctx, builder) ->
+            SuggestionContext.suggest(IslandManager.getKnownIslandPlayerNames(server), builder));
+    private static final SuggestionProvider<CommandSourceStack> FLAGS = SuggestionProviders.serverOnly((server, ctx, builder) ->
+            SuggestionContext.suggest(VisitPerms.FLAGS, builder));
+    private static final SuggestionProvider<CommandSourceStack> BOOLS = SuggestionProviders.serverOnly((server, ctx, builder) ->
+            SuggestionContext.suggest(new String[]{"true", "false"}, builder));
+    private static final SuggestionProvider<CommandSourceStack> PLAYERS = SuggestionProviders.serverOnly((server, ctx, builder) -> {
         java.util.LinkedHashSet<String> names = new java.util.LinkedHashSet<>();
-        java.util.Collections.addAll(names, ctx.getSource().getServer().getPlayerNames());
-        names.addAll(IslandManager.getKnownIslandPlayerNames(ctx.getSource().getServer()));
+        java.util.Collections.addAll(names, server.getPlayerNames());
+        names.addAll(IslandManager.getKnownIslandPlayerNames(server));
         return SuggestionContext.suggest(names, builder);
-    };
+    });
 
     private static boolean vic(ServerPlayer player) {
         if (!Protection.isVicWorld(player.level().getServer())) {

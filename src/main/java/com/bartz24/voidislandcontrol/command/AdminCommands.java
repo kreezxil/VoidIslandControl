@@ -5,11 +5,11 @@ import com.bartz24.voidislandcontrol.api.IslandPos;
 import com.bartz24.voidislandcontrol.config.VicConfig;
 import com.bartz24.voidislandcontrol.data.VicSavedData;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -23,18 +23,18 @@ public final class AdminCommands {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("islandAdmin")
                 .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
-                .then(Commands.literal("kick").then(Commands.argument("player", StringArgumentType.word())
-                        .executes(ctx -> kick(ctx.getSource().getPlayerOrException(), StringArgumentType.getString(ctx, "player")))))
+                .then(Commands.literal("kick").then(Commands.argument("player", StringArgument.word())
+                        .executes(ctx -> kick(ctx.getSource().getPlayerOrException(), StringArgument.getString(ctx, "player")))))
                 .then(Commands.literal("assign")
-                        .then(Commands.argument("player", StringArgumentType.word())
-                                .then(Commands.argument("x", IntegerArgumentType.integer())
-                                        .then(Commands.argument("y", IntegerArgumentType.integer())
+                        .then(Commands.argument("player", StringArgument.word())
+                                .then(Commands.argument("x", IntegerArgument.integer())
+                                        .then(Commands.argument("y", IntegerArgument.integer())
                                                 .executes(ctx -> assign(ctx.getSource().getPlayerOrException(),
-                                                        StringArgumentType.getString(ctx, "player"),
-                                                        IntegerArgumentType.getInteger(ctx, "x"),
-                                                        IntegerArgumentType.getInteger(ctx, "y")))))))
-                .then(Commands.literal("assignOwner").then(Commands.argument("player", StringArgumentType.word())
-                        .executes(ctx -> assignOwner(ctx.getSource().getPlayerOrException(), StringArgumentType.getString(ctx, "player")))))
+                                                        StringArgument.getString(ctx, "player"),
+                                                        IntegerArgument.getInteger(ctx, "x"),
+                                                        IntegerArgument.getInteger(ctx, "y")))))))
+                .then(Commands.literal("assignOwner").then(Commands.argument("player", StringArgument.word())
+                        .executes(ctx -> assignOwner(ctx.getSource().getPlayerOrException(), StringArgument.getString(ctx, "player")))))
                 .then(Commands.literal("getIslandHere").executes(ctx -> here(ctx.getSource().getPlayerOrException())))
                 .then(Commands.literal("list").executes(ctx -> list(ctx.getSource().getPlayerOrException()))));
     }

@@ -30,17 +30,18 @@ public final class BiomePainter {
     /** Paints the square of block columns from (minX,minZ) to (maxX,maxZ) inclusive. */
     public static void paint(ServerLevel level, int minX, int minZ, int maxX, int maxZ, Holder<Biome> biome, Predicate<Holder<Biome>> filter) {
         if (biome == null) return;
-        int qMinX = QuartPos.fromBlock(minX), qMaxX = QuartPos.fromBlock(maxX);
-        int qMinZ = QuartPos.fromBlock(minZ), qMaxZ = QuartPos.fromBlock(maxZ);
+        // 26.4 stores chunk biomes per block. Round the area out to whole 4x4 cells like earlier versions did.
+        int bMinX = QuartPos.toBlock(QuartPos.fromBlock(minX)), bMaxX = QuartPos.toBlock(QuartPos.fromBlock(maxX)) + 3;
+        int bMinZ = QuartPos.toBlock(QuartPos.fromBlock(minZ)), bMaxZ = QuartPos.toBlock(QuartPos.fromBlock(maxZ)) + 3;
         List<ChunkAccess> changed = new ArrayList<>();
         for (int cz = SectionPos.blockToSectionCoord(minZ); cz <= SectionPos.blockToSectionCoord(maxZ); cz++) {
             for (int cx = SectionPos.blockToSectionCoord(minX); cx <= SectionPos.blockToSectionCoord(maxX); cx++) {
                 ChunkAccess chunk = level.getChunk(cx, cz, ChunkStatus.FULL, true);
                 if (chunk == null) continue;
                 boolean[] any = {false};
-                chunk.fillBiomes((qx, qy, qz) -> {
-                    Holder<Biome> current = chunk.getBiome(qx, qy, qz);
-                    if (qx >= qMinX && qx <= qMaxX && qz >= qMinZ && qz <= qMaxZ && filter.test(current)) {
+                chunk.fillBiomes((bx, by, bz) -> {
+                    Holder<Biome> current = chunk.getBiome(bx, by, bz);
+                    if (bx >= bMinX && bx <= bMaxX && bz >= bMinZ && bz <= bMaxZ && filter.test(current)) {
                         if (!current.equals(biome)) any[0] = true;
                         return biome;
                     }
