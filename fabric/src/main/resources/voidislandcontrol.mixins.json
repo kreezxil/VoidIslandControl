@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "package": "com.bartz24.voidislandcontrol.fabric.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "ItemEntityMixin",
+    "ItemStackMixin",
+    "LevelMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

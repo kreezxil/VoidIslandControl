@@ -1,0 +1,85 @@
+plugins {
+    id 'net.neoforged.moddev'
+}
+
+def common = project(':common')
+def meta = rootProject.ext.modVersionMeta
+def mod_file_name = project.mod_file_name
+
+sourceSets {
+    main {
+        java.srcDir common.file('src/main/java')
+        resources.srcDir common.file('src/main/resources')
+    }
+    // Developer-only self test (src/selftest). Run with ./gradlew :neoforge:runSelfTest. Not part of the release jar.
+    selftest {
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
+    }
+}
+
+neoForge {
+    version = neo_version
+
+    runs {
+        client {
+            client()
+        }
+        selfTest {
+            server()
+            sourceSet = sourceSets.selftest
+            programArgument '--nogui'
+            gameDirectory = file('run-selftest')
+        }
+        server {
+            server()
+            programArgument '--nogui'
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+            sourceSet(sourceSets.selftest)
+        }
+    }
+}
+
+neoForge.addModdingDependenciesTo(sourceSets.selftest)
+
+var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
+    var replaceProperties = [
+            minecraft_version      : minecraft_version,
+            minecraft_version_range: neo_minecraft_version_range,
+            neo_version            : neo_version,
+            mod_id                 : mod_id,
+            mod_name               : mod_name,
+            mod_license            : mod_license,
+            mod_authors            : mod_authors,
+            mod_version            : meta,
+    ]
+    inputs.properties replaceProperties
+    expand replaceProperties
+    from "src/main/templates"
+    into "build/generated/sources/modMetadata"
+}
+sourceSets.main.resources.srcDir generateModMetadata
+neoForge.ideSyncTask generateModMetadata
+
+tasks.named('jar', Jar).configure {
+    archiveFileName = "${mod_file_name}-${mod_version}-MC${minecraft_version}-NeoForge.jar"
+    manifest {
+        attributes([
+            'Specification-Title'     : mod_name,
+            'Specification-Vendor'    : mod_authors,
+            'Specification-Version'   : meta,
+            'Implementation-Title'    : mod_name,
+            'Implementation-Version'  : meta,
+            'Implementation-Vendor'   : mod_authors,
+            'Built-On-Minecraft'      : minecraft_version,
+        ])
+    }
+    from(rootProject.file('LICENSE.md')) {
+        rename { "${it}_${mod_file_name}" }
+    }
+}

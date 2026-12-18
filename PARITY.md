@@ -1,3 +1,56 @@
+# Parity: 26.4.1 NeoForge + Fabric multiloader (2.0.7.1)
+
+Target: Minecraft 26.4.1, NeoForge 26.4.1.0-beta, Fabric Loader 0.20.1 with Fabric API 0.169.5+26.4.1. Source: branch `26.4/neoforge` (2.0.6.4, commit 81db69d). Mod version 2.0.7.1; the jar metadata (`neoforge.mods.toml`, `fabric.mod.json`) shows 2.0.7.
+
+## Layout
+
+Unified multiloader project. Branch `multi/26.4.1`.
+
+| Module | Contents |
+| --- | --- |
+| `common` | All shared gameplay code and resources, compiled against vanilla 26.4.1 (NeoForm 26.4.1-1). Not a jar of its own; each loader compiles its sources and resources in. |
+| `neoforge` | `VoidIslandControl` / `VoidIslandControlClient` entry points, `VicConfigScreen`, `NeoForgePlatform`, `NeoForgeConfigBackend`, `neoforge.mods.toml`, developer self test (`src/selftest`). |
+| `fabric` | `VoidIslandControlFabric` / `VoidIslandControlFabricClient` entry points, `FabricPlatform`, `FabricConfigBackend`, `FabricConfigScreen`, `VicModMenuIntegration`, mixins, `fabric.mod.json`. |
+
+- Loader differences go through `platform.VicPlatform`, loaded with `ServiceLoader` (`META-INF/services/com.bartz24.voidislandcontrol.platform.VicPlatform` in each loader). It covers config registration, events / callbacks, networking and loader checks.
+- Config access goes through `config.ConfigValue` and `config.SpecBuilder`, so `VicConfig` and the config command are the same code on both loaders.
+- Module mapping from 26.4 NeoForge (flat `src/`): `src/main/java` gameplay classes and `src/main/resources` moved to `common/src/main`; the mod entry points and client classes moved to `neoforge/src/main`; `src/selftest` moved to `neoforge/src/selftest`; templates moved to `neoforge/src/main/templates`.
+- Build: JDK 25, Gradle 9.9.4, ModDevGradle 2.0.151 (NeoForge and `common`), Loom 1.20.2 (Fabric, unobfuscated). `./gradlew build` writes both jars to `build/libs/`.
+
+## Fabric implementation
+
+- **Config:** Fabric has no built-in TOML config, so `FabricConfigBackend` reads `config/voidislandcontrol-common.toml` with NightConfig 3.9.0 (bundled inside the Fabric jar) and writes it with its own writer in the same format as NeoForge. Same file name, sections, keys, defaults and ranges as NeoForge. The 1.20.1 `voidislandcontrol.toml` migration also runs on Fabric.
+- **Config screen:** native `FabricConfigScreen`, opened from the Mods list only when Mod Menu is installed. It is built from the same option list and translation keys as the NeoForge screen.
+- **Mod Menu:** optional. `VicModMenuIntegration` (entrypoint `modmenu` in `fabric.mod.json`, `suggests` only) adds the Config button. The mod runs without Mod Menu.
+- **Protection:** break, block use, item use, entity interact and attack use Fabric API events (registered in `VoidIslandControlFabric`). Three mixins cover what Fabric API has no event for:
+  - `ItemStackMixin` (`ItemStack.useOn`): place protection.
+  - `LevelMixin` (`Level.setBlock`): records the blocks an item use changes, so a denied placement can be undone.
+  - `ItemEntityMixin` (`ItemEntity.playerTouch`): item pickup protection.
+  - `PlacementCapture` (`fabric/capture`, outside the mixin package): shared placement-recording state for `ItemStackMixin` and `LevelMixin`.
+- **Networking:** the island toast packet is sent only when the client connection can receive it.
+
+## Test coverage (26.4.1)
+
+Dedicated servers, production jars, fresh void world (`level-type=voidislandcontrol\:void_end`):
+
+- **NeoForge dedicated server:** clean startup, no mod, registry, data or tag errors. `/void_island_control_remastered` get / set / list add / out-of-range rejection.
+- **NeoForge self test** (`:neoforge:runSelfTest`, fake players): `/victest all` 160 passed / 0 failed, `/victest onechunk` 7 / 0, `/victest dims` 3 / 0. Covers `/island` create, invite, join, kick, leave, home, spawn, list, reset, visit, spectate, permissions, protection, respawn, lockdown and custom islands.
+- **Fabric dedicated server:** clean startup, no mod, mixin, registry, data or tag errors. Same config command results as NeoForge; changed values (int, bool, list) still present after a restart. `/island` from the console reports "A player is required", as on NeoForge.
+- **Config parity:** the default `voidislandcontrol-common.toml` written by Fabric and by NeoForge is byte-identical, and matches the 2.0.6.4 file. Fabric reads a NeoForge-written file, including inline lists, correctly.
+- **Not tested:** client UI (Create World screen, NeoForge and Fabric config screens, island toast), Mod Menu, real players joining either server, and `/island` run by a real player on Fabric.
+
+## Open issues
+
+0 open issues on github.com/kreezxil/VoidIslandControl (checked 2026-12-17).
+
+## Differences between NeoForge and Fabric
+
+- NeoForge uses NeoForge events for all protection checks; Fabric uses Fabric API events plus the mixins above.
+- NeoForge config screen is in the NeoForge Mods list; on Fabric the config screen needs Mod Menu.
+- The developer self test exists only for NeoForge.
+
+---
+
 # Parity: 26.3 NeoForge port
 
 Source of the port: branch `multi/1.20.1` (last commit 652bc27), checked against the 1.12.2 `master` source for features. Target: Minecraft 26.3, NeoForge 26.3.0.119, ModDevGradle, single NeoForge project (the 1.20.1 MultiLoader `common` / `fabric` / `forge` / `neoforge` layout was flattened).
@@ -61,7 +114,7 @@ Issue #2 (1.12.2 crash creating a world) is closed and does not apply to this co
 
 ## Known differences
 
-- No Fabric or Forge jar for 26.3 (NeoForge only).
+- 26.3 is NeoForge only. 26.4.1 has NeoForge and Fabric jars (see top); no Forge jar.
 - 1.12.2 and 1.20.1 worlds are not converted beyond importing the 1.20.1 island data file.
 - The toast uses the vanilla system toast style instead of the 1.12.2 custom texture.
 - Garden of Glass fallback (from 1.20.1): the lava source is placed next to the water, so it turns into obsidian; with `spawnChest` on, the chest takes the lava's spot. Left as in 1.20.1.

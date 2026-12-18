@@ -1,0 +1,8 @@
+plugins {
+    id 'net.neoforged.moddev'
+}
+
+// Vanilla Minecraft (NeoForm) so shared code compiles without any loader classes.
+neoForge {
+    neoFormVersion = neo_form_version
+}

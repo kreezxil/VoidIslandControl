@@ -1,0 +1,95 @@
+plugins {
+    id 'net.fabricmc.fabric-loom'
+}
+
+def common = project(':common')
+def meta = rootProject.ext.modVersionMeta
+def mod_file_name = project.mod_file_name
+
+repositories {
+    maven {
+        name = 'TerraformersMC'
+        url = 'https://maven.terraformersmc.com/'
+    }
+}
+
+sourceSets {
+    main {
+        java.srcDir common.file('src/main/java')
+        resources.srcDir common.file('src/main/resources')
+    }
+    // Developer-only self test. Not part of the release jar.
+    selftest {
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
+    }
+}
+
+loom {
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+        }
+    }
+    runs {
+        selfTest {
+            server()
+            source sourceSets.selftest
+            programArg '--nogui'
+            runDir 'run-selftest'
+        }
+        server {
+            server()
+            programArg '--nogui'
+        }
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+
+    // NightConfig (TOML) is bundled inside the Fabric jar; no extra mod is required.
+    implementation "com.electronwill.night-config:core:3.9.0"
+    implementation "com.electronwill.night-config:toml:3.9.0"
+    include "com.electronwill.night-config:core:3.9.0"
+    include "com.electronwill.night-config:toml:3.9.0"
+
+    // Mod Menu is optional: only needed at compile time for the config screen entry point.
+    compileOnly "com.terraformersmc:modmenu:${modmenu_version}"
+}
+
+processResources {
+    def expandProps = [
+            version                : meta,
+            minecraft_version_range: fabric_minecraft_version_range,
+            fabric_loader_version  : fabric_loader_version,
+            mod_id                 : mod_id,
+            mod_name               : mod_name,
+            mod_license            : mod_license,
+            mod_authors            : mod_authors,
+    ]
+    inputs.properties expandProps
+    filesMatching('fabric.mod.json') {
+        expand expandProps
+    }
+}
+
+tasks.named('jar', Jar).configure {
+    archiveFileName = "${mod_file_name}-${mod_version}-MC${minecraft_version}-Fabric.jar"
+    manifest {
+        attributes([
+            'Specification-Title'     : mod_name,
+            'Specification-Vendor'    : mod_authors,
+            'Specification-Version'   : meta,
+            'Implementation-Title'    : mod_name,
+            'Implementation-Version'  : meta,
+            'Implementation-Vendor'   : mod_authors,
+            'Built-On-Minecraft'      : minecraft_version,
+        ])
+    }
+    from(rootProject.file('LICENSE.md')) {
+        rename { "${it}_${mod_file_name}" }
+    }
+}

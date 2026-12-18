@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "${mod_id}",
+  "version": "${version}",
+  "name": "${mod_name}",
+  "description": "A customizable multiplayer void (skyblock) world: island teams, invites, visit / spectate with granular permissions, starting inventory, custom structure islands, and operator config commands.",
+  "authors": [
+    "Bartz24",
+    "kreezxil"
+  ],
+  "contact": {
+    "homepage": "https://www.curseforge.com/minecraft/mc-mods/void-island-control-remastered",
+    "issues": "https://github.com/kreezxil/VoidIslandControl/issues",
+    "sources": "https://github.com/kreezxil/VoidIslandControl",
+    "discord": "https://discord.gg/ngNQjT5"
+  },
+  "license": "${mod_license}",
+  "icon": "logo.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.bartz24.voidislandcontrol.fabric.VoidIslandControlFabric"
+    ],
+    "client": [
+      "com.bartz24.voidislandcontrol.fabric.VoidIslandControlFabricClient"
+    ],
+    "modmenu": [
+      "com.bartz24.voidislandcontrol.fabric.VicModMenuIntegration"
+    ]
+  },
+  "mixins": [
+    "voidislandcontrol.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=${fabric_loader_version}",
+    "minecraft": "${minecraft_version_range}",
+    "java": ">=25",
+    "fabric-api": "*"
+  },
+  "suggests": {
+    "modmenu": "*"
+  }
+}

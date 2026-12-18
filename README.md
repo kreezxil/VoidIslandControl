@@ -1,14 +1,23 @@
-<p align="center"><img src="src/main/resources/logo.png" width="256" alt="Void Island Control Remastered logo"></p>
+<p align="center"><img src="common/src/main/resources/logo.png" width="256" alt="Void Island Control Remastered logo"></p>
 
 # Void Island Control Remastered
 
-Multiplayer void-island (skyblock) world control for **Minecraft 26.3 on NeoForge**. Island teams, invites, visit / spectate with per-visitor permissions, starting inventory, custom structure islands, and optional void Nether and End.
+Multiplayer void-island (skyblock) world control for **Minecraft 26.4.1 on NeoForge and Fabric**. Island teams, invites, visit / spectate with per-visitor permissions, starting inventory, custom structure islands, and optional void Nether and End.
 
 - CurseForge: https://www.curseforge.com/minecraft/mc-mods/void-island-control-remastered
 - Source and issues: https://github.com/kreezxil/VoidIslandControl
 - Discord: https://discord.gg/ngNQjT5
 
-Install the jar on the server and on clients. Vanilla clients can join a server running it; they just do not get the island toast. Mod version 2.0.6.2 (`neoforge.mods.toml` shows 2.0.6).
+Install the jar on the server and on clients. Vanilla clients can join a server running it; they just do not get the island toast. Mod version 2.0.7.1 (the jar metadata shows 2.0.7).
+
+## Requirements
+
+| Loader | Needs |
+| --- | --- |
+| NeoForge | Minecraft 26.4.1 (NeoForge 26.4.x, `[26.4.1,26.5)`) |
+| Fabric | Minecraft 26.4.1 (`>=26.4.1 <26.5`), Fabric Loader 0.20.1 or newer, Fabric API 0.169.5+26.4.1 or newer for 26.4.1. Mod Menu is optional and only adds the Config button. |
+
+Use the jar that matches your loader. Java 25.
 
 ## License and attribution (GPLv3)
 
@@ -120,18 +129,6 @@ Ops are not leashed.
 | `/islandAdmin getIslandHere` | Print grid X/Y and member UUIDs for the island you are standing on. |
 | `/islandAdmin list` | List every island, grid coords, and member UUIDs. |
 
-### Admin commands
-
-`/islandAdmin` (permission level 2):
-
-| Command | What it does |
-| --- | --- |
-| `/islandAdmin kick <player>` | Force-remove a player from their island. |
-| `/islandAdmin assign <player> <islandX> <islandY>` | Put a player on an existing island grid cell. |
-| `/islandAdmin assignOwner <player>` | Make that player the island owner. |
-| `/islandAdmin getIslandHere` | Print grid X/Y and members of the island you are standing on. |
-| `/islandAdmin list` | List every island, grid coords, and members. |
-
 `/startingInv` (permission level 2) saves your current inventory to `startingItems` as `namespace:path*count` or `namespace:path[components]*count`.
 
 ### Config command
@@ -149,7 +146,7 @@ Keys are the exact config key names (case matters). Values go through the same c
 
 ## Config
 
-`config/voidislandcontrol-common.toml` (one file per game instance, not synced from the server). Every option is also in the in-game config screen (Mods > Void Island Control Remastered > Config) with a tooltip. Sections: `worldGenSettings`, `islandSettings` (grass / sand / snow / wood / gog sub-sections), `commandSettings` (`commandBlockPos`, `visitSettings`), `otherSettings`.
+`config/voidislandcontrol-common.toml` (one file per game instance, not synced from the server). Every option is also in the in-game config screen with a tooltip: on NeoForge from Mods > Void Island Control Remastered > Config, on Fabric from the Mod Menu Config button (Mod Menu required for the button). Both loaders use the same file, sections, keys and defaults. Sections: `worldGenSettings`, `islandSettings` (grass / sand / snow / wood / gog sub-sections), `commandSettings` (`commandBlockPos`, `visitSettings`), `otherSettings`.
 
 Upgrading from 1.20.1: `config/voidislandcontrol.toml` is moved to `voidislandcontrol-common.toml` on first launch (the old file is kept as `voidislandcontrol.toml.migrated`). NeoForge then adds the new options once and keeps a `.bak` of the moved file.
 
@@ -161,6 +158,6 @@ Upgrading from 1.20.1: `config/voidislandcontrol.toml` is moved to `voidislandco
 
 ## Building
 
-JDK 25. `./gradlew build` writes `build/libs/Void-Island-Control-Remastered-<version>-MC26.3-NeoForge.jar`.
+JDK 25. `./gradlew build` builds the unified `common` + `neoforge` + `fabric` project and writes `build/libs/Void-Island-Control-Remastered-<version>-MC26.4.1-NeoForge.jar` and `build/libs/Void-Island-Control-Remastered-<version>-MC26.4.1-Fabric.jar`.
 
-Developer self test (not in the release jar): `./gradlew runSelfTest` starts a dedicated server from `src/selftest` in `run-selftest/`; run `/victest all` (and `/victest onechunk`, `/victest dims`) from the console.
+Developer self test (NeoForge only, not in the release jar): `./gradlew :neoforge:runSelfTest` starts a dedicated server from `neoforge/src/selftest` in `neoforge/run-selftest/`; run `/victest all` (and `/victest onechunk`, `/victest dims`) from the console.
